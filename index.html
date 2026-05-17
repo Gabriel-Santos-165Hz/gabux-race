@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gabux Racer</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+overflow:hidden;
+background:#050816;
+color:white;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+background:#111;
+}
+
+#loginScreen,
+#menuScreen,
+#shopScreen,
+#gameOver,
+#adminPanel{
+position:absolute;
+inset:0;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+background:rgba(0,0,0,0.85);
+z-index:10;
+}
+
+#menuScreen,
+#shopScreen,
+#gameOver,
+#adminPanel{
+display:none;
+}
+
+h1{
+font-size:42px;
+margin-bottom:20px;
+color:#00e5ff;
+text-shadow:0 0 20px #00e5ff;
+}
+
+input{
+width:280px;
+padding:15px;
+margin:10px;
+border:none;
+border-radius:15px;
+background:#101933;
+color:white;
+font-size:18px;
+}
+
+button{
+padding:15px 30px;
+margin:10px;
+border:none;
+border-radius:15px;
+background:#00e5ff;
+color:black;
+font-size:18px;
+font-weight:bold;
+box-shadow:0 0 15px #00e5ff;
+}
+
+#hud{
+position:absolute;
+top:10px;
+left:10px;
+z-index:5;
+font-size:22px;
+}
+
+#chatBtn{
+position:absolute;
+top:10px;
+left:10px;
+z-index:6;
+background:#00ff88;
+color:black;
+}
+
+#shopBtn{
+position:absolute;
+top:10px;
+right:10px;
+z-index:5;
+}
+
+#adminBtn{
+position:absolute;
+top:10px;
+left:10px;
+width:60px;
+height:60px;
+opacity:0;
+border:none;
+background:transparent;
+z-index:999;
+display:none;
+}
+
+.skinCard{
+background:#101933;
+padding:20px;
+margin:10px;
+border-radius:20px;
+width:280px;
+text-align:center;
+border:2px solid #00e5ff;
+}
+
+#shopScreen{
+overflow-y:auto;
+padding:20px;
+}
+
+#error{
+color:red;
+margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+<h1>🏁 GABUX RACER</h1>
+
+<input type="text" id="user" placeholder="Usuário">
+<input type="password" id="pass" placeholder="Senha">
+
+<button onclick="login()">Entrar</button>
+
+<p id="error"></p>
+</div>
+
+<div id="menuScreen">
+<h1>🚗 GABUX RACER</h1>
+
+<button onclick="startGame()">JOGAR</button>
+<button onclick="openShop()">LOJA</button>
+</div>
+
+<div id="shopScreen">
+<h1>🛒 LOJA</h1>
+
+<div class="skinCard">
+<h2>🚘 Skin Azul</h2>
+<p>100 moedas</p>
+<button onclick="buySkin(1)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>🔥 Skin Lendária</h2>
+<p>100000000000000 moedas</p>
+<button onclick="buySkin(2)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>💚 Verde</h2>
+<p>500 moedas</p>
+<button onclick="buySkin(3)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>💛 Amarela</h2>
+<p>1000 moedas</p>
+<button onclick="buySkin(4)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>🧡 Laranja</h2>
+<p>5000 moedas</p>
+<button onclick="buySkin(5)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>💜 Roxa</h2>
+<p>10000 moedas</p>
+<button onclick="buySkin(6)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>🤍 Branca Neon</h2>
+<p>100000 moedas</p>
+<button onclick="buySkin(7)">Comprar</button>
+</div>
+
+<div class="skinCard">
+<h2>🖤 Shadow</h2>
+<p>1000000 moedas</p>
+<button onclick="buySkin(8)">Comprar</button>
+</div>
+
+<button onclick="closeShop()">Voltar</button>
+</div>
+
+<div id="chatPanel" style="display:none;position:absolute;top:70px;left:10px;width:260px;background:rgba(0,0,0,0.9);padding:15px;border-radius:15px;z-index:100;border:2px solid #00ff88;">
+
+<h3 style="margin-bottom:10px;color:#00ff88;">💬 CHAT GLOBAL</h3>
+
+<div id="chatMessages" style="height:180px;overflow-y:auto;margin-bottom:10px;font-size:14px;">
+<p><b>Sistema:</b> Bem-vindo ao Gabux Racer 😎</p>
+</div>
+
+<input type="text" id="chatInput" placeholder="Digite algo..." style="width:100%;margin-bottom:10px;">
+
+<button onclick="sendMessage()" style="width:100%;background:#00ff88;">Enviar</button>
+
+</div>
+
+<div id="adminPanel">
+
+<h1 style="color:red;text-shadow:0 0 20px red;">
+👑 ADMIN PANEL
+</h1>
+
+<button onclick="toggleInfiniteMoney()">
+💰 Dinheiro Infinito
+</button>
+
+<button onclick="toggleNoClip()">
+🚗 NoClip
+</button>
+
+<button onclick="equipAdminSkin()">
+🔥 Skin ADM
+</button>
+
+<button onclick="equipAuraSkin()">
+🌈 Aura +++
+</button>
+
+<button onclick="equip67Skin()">
+🟧 Skin 67
+</button>
+
+<button onclick="closeAdmin()">
+❌ Fechar
+</button>
+
+</div>
+
+<div id="gameOver">
+<h1>💥 GAME OVER</h1>
+<button onclick="restartGame()">Jogar Novamente</button>
+</div>
+
+<button id="chatBtn" onclick="openChat()">💬 CHAT</button>
+
+<div id="hud">
+<div id="coins">Moedas: 0</div>
+<div id="score">Pontos: 0</div>
+</div>
+
+<button id="shopBtn" onclick="openShop()">🛒</button>
+<button id="adminBtn" onclick="openAdmin()" style="display:none;">
+👑 ADM
+</button>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let running = false;
+let score = 0;
+let coins = 0;
+
+let isAdmin = false;
+let infiniteMoney = false;
+let noClip = false;
+
+let currentSkin = '#00e5ff';
+
+const player = {
+x: canvas.width/2 - 30,
+y: canvas.height - 130,
+width: 60,
+height: 100,
+color: currentSkin,
+special: 'normal'
+};
+
+const cars = [];
+const particles = [];
+
+function login(){
+const user = document.getElementById('user').value;
+const pass = document.getElementById('pass').value;
+
+if(user === 'gabriel_' && pass === 'gabux'){
+
+coins = 0;
+
+updateHUD();
+
+document.getElementById('loginScreen').style.display = 'none';
+document.getElementById('menuScreen').style.display = 'flex';
+
+}
+
+else if(user === 'gabrielkk' && pass === '123'){
+
+coins = 0;
+
+isAdmin = true;
+
+updateHUD();
+
+document.getElementById('adminBtn').style.display = 'block';
+
+document.getElementById('loginScreen').style.display = 'none';
+document.getElementById('menuScreen').style.display = 'flex';
+
+}
+
+else{
+
+document.getElementById('error').innerText = 'Login inválido';
+
+}
+}
+
+function updateHUD(){
+document.getElementById('coins').innerText = 'Moedas: ' + coins;
+document.getElementById('score').innerText = 'Pontos: ' + score;
+}
+
+function startGame(){
+
+document.getElementById('menuScreen').style.display = 'none';
+document.getElementById('gameOver').style.display = 'none';
+
+running = true;
+
+gameLoop();
+}
+
+function restartGame(){
+
+cars.length = 0;
+
+score = 0;
+
+player.x = canvas.width/2 - 30;
+
+running = true;
+
+updateHUD();
+
+document.getElementById('gameOver').style.display = 'none';
+
+gameLoop();
+}
+
+function openShop(){
+document.getElementById('shopScreen').style.display = 'flex';
+}
+
+function closeShop(){
+document.getElementById('shopScreen').style.display = 'none';
+}
+
+function openChat(){
+
+const panel = document.getElementById('chatPanel');
+
+if(panel.style.display === 'none'){
+panel.style.display = 'block';
+}else{
+panel.style.display = 'none';
+}
+}
+
+function sendMessage(){
+
+const input = document.getElementById('chatInput');
+const msg = input.value;
+
+if(msg.trim() !== ''){
+
+const chat = document.getElementById('chatMessages');
+
+chat.innerHTML += `<p><b>Jogador:</b> ${msg}</p>`;
+
+chat.scrollTop = chat.scrollHeight;
+
+input.value = '';
+
+}
+}
+
+function openAdmin(){
+document.getElementById('adminPanel').style.display = 'flex';
+}
+
+function closeAdmin(){
+document.getElementById('adminPanel').style.display = 'none';
+}
+
+function toggleInfiniteMoney(){
+
+infiniteMoney = !infiniteMoney;
+
+if(infiniteMoney){
+coins = 999999999999999999;
+alert('Dinheiro infinito ativado');
+}else{
+alert('Dinheiro infinito desativado');
+}
+
+updateHUD();
+}
+
+function toggleNoClip(){
+
+noClip = !noClip;
+
+if(noClip){
+alert('NoClip ativado');
+}else{
+alert('NoClip desativado');
+}
+}
+
+function equipAdminSkin(){
+
+player.color = 'red';
+player.special = 'admin';
+
+alert('🔥 Skin ADM equipada');
+}
+
+function equipAuraSkin(){
+
+player.special = 'rgb';
+
+alert('🌈 Aura +++ ativada');
+}
+
+function equip67Skin(){
+
+player.special = '67';
+
+alert('🟧 Skin 67 equipada');
+}
+
+function buySkin(id){
+
+const skins = {
+1:{price:100,color:'#0066ff'},
+2:{price:100000000000000,color:'#ff00ff'},
+3:{price:500,color:'lime'},
+4:{price:1000,color:'yellow'},
+5:{price:5000,color:'orange'},
+6:{price:10000,color:'purple'},
+7:{price:100000,color:'white'},
+8:{price:1000000,color:'black'}
+};
+
+const skin = skins[id];
+
+if(coins >= skin.price){
+
+coins -= skin.price;
+
+player.color = skin.color;
+
+alert('Skin comprada!');
+
+}else{
+
+alert('Moedas insuficientes');
+
+}
+
+updateHUD();
+}
+
+function drawRoad(){
+
+ctx.fillStyle = '#444';
+ctx.fillRect(canvas.width/2 - 150,0,300,canvas.height);
+
+ctx.strokeStyle = 'white';
+ctx.lineWidth = 8;
+
+for(let i=0;i<canvas.height;i+=60){
+
+ctx.beginPath();
+ctx.moveTo(canvas.width/2,i);
+ctx.lineTo(canvas.width/2,i+30);
+ctx.stroke();
+
+}
+}
+
+function drawParticles(){
+
+if(Math.random() < 0.5){
+
+particles.push({
+x: Math.random()*canvas.width,
+y: -10,
+size: Math.random()*4 + 2,
+speed: Math.random()*4 + 2
+});
+
+}
+
+particles.forEach((p,i)=>{
+
+p.y += p.speed;
+
+ctx.fillStyle = 'white';
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+ctx.fill();
+
+if(p.y > canvas.height){
+particles.splice(i,1);
+}
+
+});
+}
+
+function drawPlayer(){
+
+if(player.special === 'rgb'){
+
+const gradient = ctx.createLinearGradient(
+player.x,
+player.y,
+player.x + player.width,
+player.y + player.height
+);
+
+gradient.addColorStop(0,'red');
+gradient.addColorStop(0.3,'yellow');
+gradient.addColorStop(0.5,'lime');
+gradient.addColorStop(0.7,'cyan');
+gradient.addColorStop(1,'magenta');
+
+ctx.fillStyle = gradient;
+ctx.shadowBlur = 30;
+ctx.shadowColor = 'white';
+ctx.fillRect(player.x,player.y,player.width,player.height);
+
+}
+else if(player.special === '67'){
+
+ctx.fillStyle = 'orange';
+ctx.fillRect(player.x,player.y,player.width/2,player.height);
+
+ctx.fillStyle = 'gray';
+ctx.fillRect(player.x + player.width/2,player.y,player.width/2,player.height);
+
+ctx.fillStyle = 'white';
+ctx.font = '20px Arial';
+ctx.fillText('67',player.x + 15,player.y + 55);
+
+}
+else{
+
+ctx.fillStyle = player.color;
+ctx.shadowBlur = 20;
+ctx.shadowColor = player.color;
+ctx.fillRect(player.x,player.y,player.width,player.height);
+
+}
+
+ctx.shadowBlur = 0;
+}
+
+function spawnCars(){
+
+if(Math.random() < 0.03){
+
+cars.push({
+x: canvas.width/2 - 140 + Math.random()*220,
+y: -120,
+width: 60,
+height: 100,
+speed: 8
+});
+
+}
+}
+
+function drawCars(){
+
+cars.forEach((car,i)=>{
+
+car.y += car.speed;
+
+ctx.fillStyle = '#ff3b3b';
+
+ctx.fillRect(car.x,car.y,car.width,car.height);
+
+if(
+player.x < car.x + car.width &&
+player.x + player.width > car.x &&
+player.y < car.y + car.height &&
+player.y + player.height > car.y
+){
+
+if(!noClip){
+
+running = false;
+
+document.getElementById('gameOver').style.display = 'flex';
+
+}
+}
+
+if(car.y > canvas.height){
+
+cars.splice(i,1);
+
+score++;
+coins += 5;
+
+if(infiniteMoney){
+coins += 999999;
+}
+
+updateHUD();
+}
+
+});
+}
+
+function gameLoop(){
+
+if(!running) return;
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+drawParticles();
+
+drawRoad();
+
+drawPlayer();
+
+spawnCars();
+
+drawCars();
+
+requestAnimationFrame(gameLoop);
+}
+
+canvas.addEventListener('touchmove',(e)=>{
+
+const touch = e.touches[0];
+
+player.x = touch.clientX - player.width/2;
+
+if(player.x < canvas.width/2 - 150){
+player.x = canvas.width/2 - 150;
+}
+
+if(player.x + player.width > canvas.width/2 + 150){
+player.x = canvas.width/2 + 150 - player.width;
+}
+
+});
+
+window.addEventListener('keydown',(e)=>{
+
+if((e.key === 'b' || e.key === 'B') && isAdmin){
+
+const panel = document.getElementById('adminPanel');
+
+if(panel.style.display === 'flex'){
+panel.style.display = 'none';
+}else{
+panel.style.display = 'flex';
+}
+
+}
+
+
+if(e.key === 'a' || e.key === 'A'){
+player.x -= 35;
+}
+
+if(e.key === 'd' || e.key === 'D'){
+player.x += 35;
+}
+
+if(player.x < canvas.width/2 - 150){
+player.x = canvas.width/2 - 150;
+}
+
+if(player.x + player.width > canvas.width/2 + 150){
+player.x = canvas.width/2 + 150 - player.width;
+}
+
+});
+
+window.addEventListener('resize',()=>{
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+});
+</script>
+
+</body>
+</html>
